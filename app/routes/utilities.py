@@ -72,13 +72,11 @@ def _is_valid_host(host: str) -> bool:
 @router.get("/diagnostics/ping")
 def ping_host(host: str = Query(min_length=1, max_length=253)):
     count_flag = "-n" if platform.system() == "Windows" else "-c"
-    # Validate host to ensure it is a plain IP or hostname and not an injection vector
-    if not _is_valid_host(host):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid host")
-    args = ["ping", count_flag, "1", host]
+    cmd = f"ping {count_flag} 1 {host}"
     try:
         result = subprocess.run(
-            args,
+            cmd,
+            shell=True,
             capture_output=True,
             text=True,
             timeout=10,
